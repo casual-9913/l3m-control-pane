@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M01 Local LLM Control Plane</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="layout">
+    <section class="panel header">
+      <div>
+        <h1>M01 Local LLM Control Plane</h1>
+        <p>RAG and tools run on M01. Inference is sent to M03 llama.cpp over WireGuard.</p>
+      </div>
+      <button id="healthBtn">Health</button>
+    </section>
+
+    <section class="panel controls">
+      <button id="indexBtn">Rebuild RAG Index</button>
+      <label>
+        <input id="useRag" type="checkbox" checked /> Use RAG
+      </label>
+      <label>
+        <input id="useTools" type="checkbox" checked /> Use MCP tools
+      </label>
+      <label>
+        Top K
+        <input id="topK" type="number" min="1" max="20" value="5" />
+      </label>
+    </section>
+
+    <section id="status" class="panel status">Ready.</section>
+
+    <section id="chat" class="chat panel"></section>
+
+    <section class="composer panel">
+      <textarea id="message" rows="4" placeholder="Ask about local docs, or ask the agent to list/read approved docs on M01..."></textarea>
+      <button id="sendBtn">Send</button>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

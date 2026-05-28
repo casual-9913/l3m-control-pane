@@ -1,0 +1,16 @@
+[project]
+name = "lllm-control-00"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "chromadb>=1.5.9",
+    "fastapi[standard]>=0.136.3",
+    "mcp>=1.27.1",
+    "openai>=2.38.0",
+    "pypdf>=6.12.2",
+    "python-docx>=1.2.0",
+    "python-dotenv>=1.2.2",
+    "uvicorn>=0.48.0",
+]

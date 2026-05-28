@@ -1,0 +1,128 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #111318;
+  color: #e8eaf0;
+}
+
+body {
+  margin: 0;
+}
+
+.layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.panel {
+  background: #1a1d24;
+  border: 1px solid #2b303b;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+p {
+  margin: 0;
+  color: #aeb6c8;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+button {
+  background: #3652d9;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+input[type="number"] {
+  width: 60px;
+  background: #111318;
+  color: #e8eaf0;
+  border: 1px solid #2b303b;
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.status {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  color: #bfc7d8;
+}
+
+.chat {
+  min-height: 360px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.message {
+  border-radius: 12px;
+  padding: 14px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.user {
+  background: #26304c;
+}
+
+.assistant {
+  background: #171a20;
+  border: 1px solid #303744;
+}
+
+.meta {
+  margin-top: 12px;
+  color: #9ba6ba;
+  font-size: 13px;
+  border-top: 1px solid #303744;
+  padding-top: 10px;
+  white-space: pre-wrap;
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+textarea {
+  resize: vertical;
+  background: #111318;
+  color: #e8eaf0;
+  border: 1px solid #2b303b;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+}
