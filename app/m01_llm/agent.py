@@ -159,4 +159,4 @@ class LocalAgent:
         try:
             return json.loads(raw)
         except Exception:
-            return raw
+            return f'ErrorLOC:agent.py : {raw}'

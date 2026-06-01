@@ -12,3 +12,4 @@ wheels/
 .env
 chroma_db/
 config.py
+test.py
