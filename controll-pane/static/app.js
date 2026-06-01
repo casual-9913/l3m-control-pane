@@ -4,7 +4,9 @@ function initChatApp() {
   const messageEl = document.querySelector('#message');
   const sendBtn = document.querySelector('#sendBtn');
   const renderToggle = document.querySelector('#renderToggle');
-  // const topKEl = document.querySelector('#topK');
+  const modelSelect = document.querySelector('#modelSelect');
+  const reloadModelsBtn = document.querySelector('#reloadModelsBtn');
+  const modelInfo = document.querySelector('#modelInfo');
 
   const requiredElements = {
     status: statusEl,
@@ -12,6 +14,9 @@ function initChatApp() {
     message: messageEl,
     sendButton: sendBtn,
     renderToggle,
+    modelSelect,
+    reloadModelsButton: reloadModelsBtn,
+    modelInfo,
   };
 
   const missingElements = Object.entries(requiredElements)
@@ -156,13 +161,8 @@ function initChatApp() {
     }
   }
 
-  async function postJson(url, body = {}) {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-
+  async function requestJson(url, options = {}) {
+    const response = await fetch(url, options);
     const payload = await readJsonOrText(response);
 
     if (!response.ok) {
@@ -180,6 +180,18 @@ function initChatApp() {
     return payload;
   }
 
+  async function getJson(url) {
+    return requestJson(url, { method: 'GET' });
+  }
+
+  async function postJson(url, body = {}) {
+    return requestJson(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  }
+
   function extractAssistantAnswer(payload) {
     const answer = payload.answer ?? payload.content ?? payload.message ?? '';
 
@@ -188,31 +200,113 @@ function initChatApp() {
     return JSON.stringify(answer, null, 2);
   }
 
+  function getSelectedModel() {
+    return modelSelect.value.trim();
+  }
+
+  function setModelInfo(text) {
+    modelInfo.textContent = text;
+  }
+
+  function setModelOptions(models, defaultModel) {
+    const rememberedModel = localStorage.getItem('controlPane.selectedModel') || '';
+    const currentModel = getSelectedModel();
+    const preferredModel = rememberedModel || currentModel || defaultModel || '';
+
+    modelSelect.innerHTML = '';
+
+    if (!Array.isArray(models) || models.length === 0) {
+      const option = document.createElement('option');
+      option.value = defaultModel || '';
+      option.textContent = defaultModel
+        ? `${defaultModel} (configured fallback)`
+        : 'No models found';
+      modelSelect.appendChild(option);
+      modelSelect.disabled = !defaultModel;
+      return;
+    }
+
+    models.forEach(modelId => {
+      const option = document.createElement('option');
+      option.value = modelId;
+      option.textContent = modelId;
+      modelSelect.appendChild(option);
+    });
+
+    if (preferredModel && models.includes(preferredModel)) {
+      modelSelect.value = preferredModel;
+    } else if (defaultModel && models.includes(defaultModel)) {
+      modelSelect.value = defaultModel;
+    } else {
+      modelSelect.value = models[0];
+    }
+
+    modelSelect.disabled = false;
+    localStorage.setItem('controlPane.selectedModel', modelSelect.value);
+  }
+
+  async function loadModels() {
+    reloadModelsBtn.disabled = true;
+    modelSelect.disabled = true;
+    setModelInfo('Loading models from /api/models...');
+
+    try {
+      const payload = await getJson('/api/models');
+      const models = payload.models || [];
+      const defaultModel = payload.default_model || '';
+
+      setModelOptions(models, defaultModel);
+      setModelInfo(`Loaded ${models.length} model(s). Selected: ${getSelectedModel() || 'none'}`);
+      hideStatus();
+    } catch (err) {
+      setModelInfo('Model discovery failed. Check that the llama.cpp/OpenAI-compatible server is reachable.');
+      showError(`Error loading models:\n${err.message}`);
+      console.error(err);
+    } finally {
+      reloadModelsBtn.disabled = false;
+    }
+  }
+
   renderToggle.addEventListener('change', rerenderAssistantMessages);
+
+  modelSelect.addEventListener('change', () => {
+    const selectedModel = getSelectedModel();
+    localStorage.setItem('controlPane.selectedModel', selectedModel);
+    setModelInfo(`Selected: ${selectedModel || 'none'}`);
+  });
+
+  reloadModelsBtn.addEventListener('click', loadModels);
 
   sendBtn.addEventListener('click', async () => {
     const message = messageEl.value.trim();
+    const model = getSelectedModel();
 
     if (!message) return;
 
+    if (!model) {
+      showError('Select a model before sending a message.');
+      return;
+    }
+
     hideStatus();
-    addMessage('user', message);
+    addMessage('user', message, `model: ${model}`);
     messageEl.value = '';
     sendBtn.disabled = true;
 
     try {
       const payload = await postJson('/api/chat', {
         message,
-        // top_k: Number(topKEl.value || 5),
+        model,
       });
 
       const answer = extractAssistantAnswer(payload);
+      const responseModel = payload.model || model;
 
       if (!answer.trim()) {
         throw new Error(`The server returned an empty answer. Payload: ${JSON.stringify(payload, null, 2)}`);
       }
 
-      addMessage('assistant', answer);
+      addMessage('assistant', answer, `model: ${responseModel}`);
     } catch (err) {
       showError(`Error:\n${err.message}`);
       console.error(err);
@@ -231,6 +325,7 @@ function initChatApp() {
 
   hideStatus();
   hideElement(chatEl);
+  loadModels();
 }
 
 document.addEventListener('DOMContentLoaded', initChatApp);
